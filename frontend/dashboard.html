@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Expense Tracker | Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+
+:root {
+  --brand: #087f5b;
+  --brand-dark: #066548;
+  --brand-soft: #e8f5ef;
+  --ink: #172b24;
+  --muted: #718078;
+  --surface: #ffffff;
+  --page: #f4f8f6;
+  --line: #e4ece7;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--page) !important;
+  color: var(--ink);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.navbar {
+  background: linear-gradient(110deg, var(--brand-dark), var(--brand)) !important;
+  padding: 15px 0;
+  box-shadow: 0 5px 20px rgba(6, 101, 72, .12);
+}
+.navbar-brand { font-weight: 800; letter-spacing: -.4px; }
+.btn-success {
+  background: var(--brand) !important;
+  border-color: var(--brand) !important;
+  border-radius: 10px;
+  font-weight: 650;
+}
+.btn-success:hover { background: var(--brand-dark) !important; border-color: var(--brand-dark) !important; }
+.btn, .form-control, .form-select { border-radius: 10px; }
+.btn { font-weight: 600; }
+.form-control, .form-select {
+  min-height: 44px;
+  border-color: #dce7e0;
+  background-color: #fff;
+}
+.form-control:focus, .form-select:focus {
+  border-color: #63b995;
+  box-shadow: 0 0 0 .2rem rgba(8, 127, 91, .12);
+}
+.form-label { color: #40534a; font-size: .91rem; font-weight: 650; }
+.card {
+  border: 1px solid var(--line) !important;
+  border-radius: 17px !important;
+  overflow: hidden;
+  background: var(--surface);
+}
+.shadow-sm { box-shadow: 0 8px 28px rgba(27, 63, 46, .055) !important; }
+.table { vertical-align: middle; }
+.table thead th {
+  color: #52665b;
+  font-size: .78rem;
+  text-transform: uppercase;
+  letter-spacing: .045em;
+  white-space: nowrap;
+  padding: 15px 14px;
+}
+.table tbody td { padding: 14px; }
+.table-hover tbody tr:hover { background: #f6fbf8; }
+.page-heading { font-weight: 800; letter-spacing: -.8px; }
+.auth-shell {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 36px 16px;
+  background:
+    radial-gradient(circle at 12% 15%, rgba(8,127,91,.12), transparent 28%),
+    radial-gradient(circle at 90% 85%, rgba(8,127,91,.10), transparent 30%),
+    var(--page);
+}
+.auth-card { width: 100%; max-width: 455px; }
+.auth-card .card-body { padding: clamp(25px, 5vw, 42px); }
+.brand-mark {
+  width: 54px; height: 54px; display: grid; place-items: center;
+  border-radius: 16px; background: var(--brand-soft); color: var(--brand);
+  font-size: 1.5rem; font-weight: 900; margin: 0 auto 17px;
+}
+.auth-title { font-weight: 850; letter-spacing: -.8px; }
+.auth-link { color: var(--brand); font-weight: 700; text-decoration: none; }
+.auth-link:hover { color: var(--brand-dark); text-decoration: underline; }
+.hero {
+  padding: 92px 0 84px;
+  background: linear-gradient(135deg, #f5fbf7 0%, #e8f5ef 100%);
+}
+.hero-panel {
+  background: white; border: 1px solid var(--line); border-radius: 26px;
+  padding: clamp(28px, 5vw, 54px);
+  box-shadow: 0 20px 60px rgba(27, 63, 46, .07);
+}
+.hero h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); line-height: 1.06; font-weight: 850; letter-spacing: -2px; }
+.hero p { color: var(--muted); font-size: 1.1rem; line-height: 1.8; max-width: 590px; }
+.feature-card { height: 100%; padding: 25px; }
+.feature-icon {
+  width: 48px; height: 48px; display: grid; place-items: center;
+  border-radius: 14px; background: var(--brand-soft); color: var(--brand);
+  font-size: 1.35rem; font-weight: 800; margin-bottom: 18px;
+}
+.stat-card { position: relative; }
+.stat-card .card-body { padding: 22px; }
+.stat-card:before {
+  content: ""; position: absolute; top: 0; left: 0; width: 4px; height: 100%;
+  background: var(--brand); opacity: .8;
+}
+#incomeCard, #spentCard, #balanceCard, #biggestCard { margin-top: 7px; overflow-wrap: anywhere; }
+#formTitle { font-weight: 800; }
+#logoutBtn { font-weight: 700; }
+@media (max-width: 575.98px) {
+  .navbar .container { gap: 10px; }
+  .navbar-brand { font-size: 1rem; }
+  .navbar .btn { font-size: .75rem; padding: .38rem .55rem; }
+  .table { min-width: 850px; }
+  .hero { padding: 48px 0; }
+}
+
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-dark">
+    <div class="container">
+      <a class="navbar-brand mb-0 h1 text-white text-decoration-none" href="/index.html">Expense Tracker</a>
+      <div class="d-flex align-items-center">
+        <span id="userName" class="text-white me-3 d-none d-sm-inline"></span>
+        <a href="/categories.html" class="btn btn-outline-light btn-sm me-2">Categories</a>
+        <button id="logoutBtn" class="btn btn-light btn-sm">Log out</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container py-4 py-lg-5">
+    <div class="mb-4">
+      <div class="text-success fw-bold small text-uppercase mb-2">Your financial overview</div>
+      <h1 class="page-heading h2 mb-1">Dashboard</h1>
+      <p class="text-secondary mb-0">Track your income, spending and transactions in one place.</p>
+    </div>
+
+    <!-- Dashboard cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="card shadow-sm h-100 stat-card"><div class="card-body">
+          <div id="periodLabel" class="text-muted small">Total income</div>
+          <div id="incomeCard" class="fs-4 fw-bold text-success">0</div>
+        </div></div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card shadow-sm h-100 stat-card"><div class="card-body">
+          <div class="text-muted small">Total spent</div>
+          <div id="spentCard" class="fs-4 fw-bold text-danger">0</div>
+          <div id="countCard" class="text-muted small">0 expenses</div>
+        </div></div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card shadow-sm h-100 stat-card"><div class="card-body">
+          <div class="text-muted small">Balance</div>
+          <div id="balanceCard" class="fs-4 fw-bold">0</div>
+        </div></div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card shadow-sm h-100 stat-card"><div class="card-body">
+          <div class="text-muted small">Biggest spending category</div>
+          <div id="biggestCard" class="fs-4 fw-bold">-</div>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- Add / edit form -->
+    <div class="card shadow-sm mb-4">
+      <div class="card-body p-3 p-md-4">
+        <h5 id="formTitle" class="mb-3">Add transaction</h5>
+        <div id="formError" class="alert alert-danger d-none"></div>
+        <form id="expenseForm" novalidate>
+          <div class="row g-3">
+            <div class="col-md-2">
+              <label class="form-label">Amount</label>
+              <input type="number" id="amount" class="form-control" step="0.01" min="0">
+            </div>
+            <div class="col-md-2">
+              <label class="form-label">Category</label>
+              <select id="category" class="form-select"></select>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label">Date</label>
+              <input type="date" id="date" class="form-control">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Description</label>
+              <input type="text" id="description" class="form-control" maxlength="100">
+            </div>
+            <div class="col-md-2">
+              <label class="form-label">Type</label>
+              <select id="type" class="form-select">
+                <option value="expense">Expense</option>
+                <option value="income">Income</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Receipt (optional)</label>
+              <input type="file" id="receipt" class="form-control" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf">
+              <div id="receiptHint" class="form-text">JPG, PNG or PDF, up to 2MB</div>
+            </div>
+          </div>
+          <div class="mt-3 d-flex flex-wrap gap-2">
+            <button type="submit" id="saveBtn" class="btn btn-success px-4">Add</button>
+            <button type="button" id="cancelBtn" class="btn btn-outline-secondary d-none">Cancel edit</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card shadow-sm mb-3">
+      <div class="card-body p-3 p-md-4">
+        <h5 class="fw-bold mb-3">Find a transaction</h5>
+        <div class="row g-3 align-items-end">
+          <div class="col-md-2">
+            <label class="form-label">Month</label>
+            <input type="month" id="filterMonth" class="form-control">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Category</label>
+            <select id="filterCategory" class="form-select"></select>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">Type</label>
+            <select id="filterType" class="form-select">
+              <option value="">All types</option>
+              <option value="expense">Expense</option>
+              <option value="income">Income</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Search description</label>
+            <input type="text" id="filterSearch" class="form-control" placeholder="e.g. rice">
+          </div>
+          <div class="col-md-2">
+            <button id="clearBtn" class="btn btn-outline-secondary w-100">Show all</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- History table -->
+    <div class="card shadow-sm">
+      <div class="card-body border-bottom">
+        <h5 class="fw-bold mb-0">Transaction history</h5>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Date</th><th>Category</th><th>Type</th>
+              <th class="text-end">Amount</th><th>Description</th>
+              <th>Receipt</th><th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CURRENCY = '₦';
+    const MAX_RECEIPT_SIZE = 2 * 1024 * 1024;
+    const RECEIPT_TYPES = ['image/jpeg', 'image/png', 'application/pdf'];
+
+    const token = localStorage.getItem('token');
+    if (!token) window.location.replace('/login.html');
+
+    const amountInput = document.getElementById('amount');
+    const categorySelect = document.getElementById('category');
+    const dateInput = document.getElementById('date');
+    const descriptionInput = document.getElementById('description');
+    const typeSelect = document.getElementById('type');
+    const receiptInput = document.getElementById('receipt');
+    const receiptHint = document.getElementById('receiptHint');
+    const filterMonth = document.getElementById('filterMonth');
+    const filterCategory = document.getElementById('filterCategory');
+    const filterType = document.getElementById('filterType');
+    const filterSearch = document.getElementById('filterSearch');
+    const formError = document.getElementById('formError');
+    const tableBody = document.getElementById('tableBody');
+
+    let editingId = null;
+
+    function money(n) {
+      return CURRENCY + Number(n).toLocaleString(undefined, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function todayString() {
+      const d = new Date();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return d.getFullYear() + '-' + month + '-' + day;
+    }
+
+    function showError(text) {
+      formError.textContent = text;
+      formError.classList.remove('d-none');
+    }
+
+    function clearError() {
+      formError.classList.add('d-none');
+    }
+
+    function logout() {
+      localStorage.removeItem('token');
+      window.location.replace('/login.html');
+    }
+
+    // body can be a normal object (sent as JSON) or a FormData (file upload)
+    async function api(path, method, body) {
+      const headers = { 'Authorization': 'Bearer ' + token };
+      let payload;
+
+      if (body instanceof FormData) {
+        payload = body;
+      } else if (body) {
+        headers['Content-Type'] = 'application/json';
+        payload = JSON.stringify(body);
+      }
+
+      const res = await fetch('/api' + path, {
+        method: method || 'GET',
+        headers: headers,
+        body: payload
+      });
+
+      if (res.status === 401) {
+        logout();
+        throw new Error('Please log in again');
+      }
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Something went wrong');
+      return data;
+    }
+
+    // ---------- Categories (dropdowns) ----------
+    async function loadCategories() {
+      const categories = await api('/categories');
+
+      const chosen = categorySelect.value;
+      const chosenFilter = filterCategory.value;
+
+      categorySelect.innerHTML = '';
+      filterCategory.innerHTML = '';
+
+      const all = document.createElement('option');
+      all.value = '';
+      all.textContent = 'All categories';
+      filterCategory.appendChild(all);
+
+      categories.forEach((cat) => {
+        const a = document.createElement('option');
+        a.value = cat.id;
+        a.textContent = cat.name;
+        categorySelect.appendChild(a);
+
+        const b = document.createElement('option');
+        b.value = cat.id;
+        b.textContent = cat.name;
+        filterCategory.appendChild(b);
+      });
+
+      if (chosen) categorySelect.value = chosen;
+      if (chosenFilter) filterCategory.value = chosenFilter;
+    }
+
+    // ---------- Transactions (table + cards) ----------
+    function filterQuery() {
+      const params = new URLSearchParams();
+      if (filterMonth.value) params.set('month', filterMonth.value);
+      if (filterCategory.value) params.set('category', filterCategory.value);
+      if (filterType.value) params.set('type', filterType.value);
+      if (filterSearch.value.trim()) params.set('search', filterSearch.value.trim());
+      const text = params.toString();
+      return text ? '?' + text : '';
+    }
+
+    function monthName(value) {
+      const parts = value.split('-');
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, 1);
+      return d.toLocaleString(undefined, { month: 'long', year: 'numeric' });
+    }
+
+    async function loadExpenses() {
+      const query = filterQuery();
+      const results = await Promise.all([
+        api('/expenses' + query),
+        api('/summary' + query)
+      ]);
+      const expenses = results[0];
+      const summary = results[1];
+
+      // Cards
+      document.getElementById('periodLabel').textContent = filterMonth.value
+        ? 'Income in ' + monthName(filterMonth.value)
+        : 'Total income (all time)';
+      document.getElementById('incomeCard').textContent = money(summary.totalIncome);
+      document.getElementById('spentCard').textContent = money(summary.totalSpent);
+      document.getElementById('countCard').textContent = summary.expenseCount + ' expenses';
+
+      const balanceCard = document.getElementById('balanceCard');
+      balanceCard.textContent = money(summary.balance);
+      balanceCard.className = 'fs-4 fw-bold ' + (summary.balance >= 0 ? 'text-success' : 'text-danger');
+
+      document.getElementById('biggestCard').textContent = summary.biggestCategory
+        ? summary.biggestCategory.name
+        : '-';
+
+      // Table
+      tableBody.innerHTML = '';
+
+      if (expenses.length === 0) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 7;
+        td.className = 'text-center text-muted py-4';
+        td.textContent = 'Nothing found';
+        tr.appendChild(td);
+        tableBody.appendChild(tr);
+        return;
+      }
+
+      expenses.forEach((exp) => {
+        const tr = document.createElement('tr');
+        const isIncome = exp.type === 'income';
+
+        const tdDate = document.createElement('td');
+        tdDate.textContent = exp.expense_date;
+
+        const tdCat = document.createElement('td');
+        tdCat.textContent = exp.categories ? exp.categories.name : '-';
+
+        const tdType = document.createElement('td');
+        const badge = document.createElement('span');
+        badge.className = 'badge ' + (isIncome ? 'bg-success' : 'bg-danger');
+        badge.textContent = isIncome ? 'Income' : 'Expense';
+        tdType.appendChild(badge);
+
+        const tdAmount = document.createElement('td');
+        tdAmount.className = 'text-end ' + (isIncome ? 'text-success' : 'text-danger');
+        tdAmount.textContent = (isIncome ? '+' : '-') + money(exp.amount);
+
+        const tdDesc = document.createElement('td');
+        tdDesc.textContent = exp.description || '';
+
+        const tdReceipt = document.createElement('td');
+        if (exp.receipt_url) {
+          const link = document.createElement('a');
+          link.href = exp.receipt_url;
+          link.target = '_blank';
+          link.rel = 'noopener';
+          link.textContent = 'View';
+          tdReceipt.appendChild(link);
+        } else {
+          tdReceipt.textContent = '-';
+        }
+
+        const tdActions = document.createElement('td');
+        tdActions.className = 'text-end text-nowrap';
+
+        const editBtn = document.createElement('button');
+        editBtn.className = 'btn btn-outline-primary btn-sm me-2';
+        editBtn.textContent = 'Edit';
+        editBtn.onclick = () => startEdit(exp);
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.className = 'btn btn-outline-danger btn-sm';
+        deleteBtn.textContent = 'Delete';
+        deleteBtn.onclick = () => removeExpense(exp);
+
+        tdActions.appendChild(editBtn);
+        tdActions.appendChild(deleteBtn);
+
+        tr.appendChild(tdDate);
+        tr.appendChild(tdCat);
+        tr.appendChild(tdType);
+        tr.appendChild(tdAmount);
+        tr.appendChild(tdDesc);
+        tr.appendChild(tdReceipt);
+        tr.appendChild(tdActions);
+        tableBody.appendChild(tr);
+      });
+    }
+
+    // ---------- Form: add and edit ----------
+    function resetForm() {
+      editingId = null;
+      amountInput.value = '';
+      descriptionInput.value = '';
+      typeSelect.value = 'expense';
+      dateInput.value = todayString();
+      receiptInput.value = '';
+      receiptHint.textContent = 'JPG, PNG or PDF, up to 2MB';
+      document.getElementById('formTitle').textContent = 'Add transaction';
+      document.getElementById('saveBtn').textContent = 'Add';
+      document.getElementById('cancelBtn').classList.add('d-none');
+      clearError();
+    }
+
+    function startEdit(exp) {
+      editingId = exp.id;
+      amountInput.value = exp.amount;
+      categorySelect.value = exp.category_id;
+      dateInput.value = exp.expense_date;
+      descriptionInput.value = exp.description || '';
+      typeSelect.value = exp.type;
+      receiptInput.value = '';
+      receiptHint.textContent = exp.receipt_url
+        ? 'This entry has a receipt. Choose a file only if you want to replace it.'
+        : 'JPG, PNG or PDF, up to 2MB';
+      document.getElementById('formTitle').textContent = 'Edit transaction';
+      document.getElementById('saveBtn').textContent = 'Save changes';
+      document.getElementById('cancelBtn').classList.remove('d-none');
+      clearError();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('cancelBtn').addEventListener('click', resetForm);
+
+    document.getElementById('expenseForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearError();
+
+      const file = receiptInput.files[0];
+      if (file) {
+        if (RECEIPT_TYPES.indexOf(file.type) === -1) {
+          return showError('Receipt must be a JPG, PNG or PDF file');
+        }
+        if (file.size > MAX_RECEIPT_SIZE) {
+          return showError('Receipt must be 2MB or smaller');
+        }
+      }
+
+      const formData = new FormData();
+      formData.append('amount', amountInput.value);
+      formData.append('category_id', categorySelect.value);
+      formData.append('expense_date', dateInput.value);
+      formData.append('description', descriptionInput.value);
+      formData.append('type', typeSelect.value);
+      if (file) formData.append('receipt', file);
+
+      try {
+        if (editingId) {
+          await api('/expenses/' + editingId, 'PATCH', formData);
+        } else {
+          await api('/expenses', 'POST', formData);
+        }
+        resetForm();
+        await loadExpenses();
+      } catch (err) {
+        showError(err.message);
+      }
+    });
+
+    async function removeExpense(exp) {
+      const label = money(exp.amount) + (exp.description ? ' (' + exp.description + ')' : '');
+      if (!confirm('Delete this entry: ' + label + '?')) return;
+
+      try {
+        await api('/expenses/' + exp.id, 'DELETE');
+        if (editingId === exp.id) resetForm();
+        await loadExpenses();
+      } catch (err) {
+        showError(err.message);
+      }
+    }
+
+    // ---------- Filters ----------
+    let searchTimer = null;
+    filterSearch.addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(loadExpenses, 300);
+    });
+    filterMonth.addEventListener('change', loadExpenses);
+    filterCategory.addEventListener('change', loadExpenses);
+    filterType.addEventListener('change', loadExpenses);
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      filterMonth.value = '';
+      filterCategory.value = '';
+      filterType.value = '';
+      filterSearch.value = '';
+      loadExpenses();
+    });
+
+    // ---------- Log out ----------
+    document.getElementById('logoutBtn').addEventListener('click', logout);
+
+    // If the browser shows this page from its cache (Back button), check the login again
+    window.addEventListener('pageshow', () => {
+      if (!localStorage.getItem('token')) {
+        window.location.replace('/login.html');
+      }
+    });
+
+    // ---------- Start ----------
+    async function start() {
+      dateInput.value = todayString();
+      dateInput.max = todayString();
+      filterMonth.value = todayString().slice(0, 7);
+
+      try {
+        const me = await api('/me');
+        document.getElementById('userName').textContent = me.fullName || me.email;
+        await loadCategories();
+        await loadExpenses();
+      } catch (err) {
+        showError(err.message);
+      }
+    }
+
+    if (token) start();
+  </script>
+</body>
+</html>
